@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import Image from 'next/image';
+import Link from 'next/link';
+import { placeholderImages } from '@/lib/data';
 
 const checkoutSchema = z.object({
   email: z.string().email({ message: 'Por favor ingrese un correo electrónico válido.' }),
@@ -121,20 +123,23 @@ export default function CheckoutPage() {
         <div className="bg-muted/50 rounded-lg p-6 lg:p-8">
             <h2 className="text-xl font-semibold mb-6">Tu Pedido</h2>
             <ul className="space-y-4">
-                {cartItems.map(item => (
-                    <li key={item.product.id} className="flex items-center justify-between">
-                         <div className="flex items-center gap-4">
-                             <div className="relative h-16 w-16 rounded-md border overflow-hidden">
-                                <Image src={item.product.images[0]} alt={item.product.name} layout="fill" objectFit="cover" />
+                {cartItems.map(item => {
+                    const image = placeholderImages.find(img => item.product.images.includes(img.id));
+                    return (
+                        <li key={item.product.id} className="flex items-center justify-between">
+                             <div className="flex items-center gap-4">
+                                 <div className="relative h-16 w-16 rounded-md border overflow-hidden">
+                                    <Image src={image?.imageUrl || 'https://picsum.photos/seed/default/64/64'} alt={item.product.name} fill objectFit="cover" />
+                                 </div>
+                                 <div>
+                                     <p className="font-medium">{item.product.name}</p>
+                                     <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
+                                 </div>
                              </div>
-                             <div>
-                                 <p className="font-medium">{item.product.name}</p>
-                                 <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
-                             </div>
-                         </div>
-                         <p className="font-medium">${(item.product.price * item.quantity).toFixed(2)}</p>
-                    </li>
-                ))}
+                             <p className="font-medium">${(item.product.price * item.quantity).toFixed(2)}</p>
+                        </li>
+                    )
+                })}
             </ul>
             <Separator className="my-6" />
             <div className="space-y-2">
