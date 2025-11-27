@@ -13,6 +13,13 @@ import { placeholderImages } from '@/lib/data';
 export default function CartPage() {
   const { cartItems, removeFromCart, updateQuantity, cartTotal, itemCount } = useCart();
 
+  const handleUpdate = (productId: string, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+        const quantity = parseInt(e.currentTarget.value, 10);
+        updateQuantity(productId, quantity);
+    }
+  }
+
   if (itemCount === 0) {
     return (
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
@@ -28,6 +35,14 @@ export default function CartPage() {
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+       <nav style={{position: 'absolute', top: '100px', left: '10px', border: '1px solid black', padding: '10px'}}>
+        <h3 className="font-bold">Navegación</h3>
+        <ul className="space-y-2">
+            <li><Link href="/products">Products</Link></li>
+            <li><Link href="/build">PC Builder</Link></li>
+            <li><Link href="/account/profile">Profile</Link></li>
+        </ul>
+      </nav>
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight">Tu Carrito ({itemCount} {itemCount === 1 ? 'artículo' : 'artículos'})</h1>
       </div>
@@ -53,7 +68,7 @@ export default function CartPage() {
                         <div>
                           <div className="flex justify-between text-base font-medium">
                             <h3>
-                              <Link href={`/products/${item.product.id}`}>{item.product.name}</Link>
+                              <p>{item.product.name}</p>
                             </h3>
                             <p className="ml-4">${(item.product.price * item.quantity).toFixed(2)}</p>
                           </div>
@@ -61,20 +76,18 @@ export default function CartPage() {
                         </div>
                         <div className="flex flex-1 items-end justify-between text-sm mt-4">
                             <div className="flex items-center gap-2">
-                                <Input
-                                    type="number"
-                                    min="1"
-                                    max={item.product.stock}
-                                    value={item.quantity}
-                                    onChange={(e) => updateQuantity(item.product.id, parseInt(e.target.value, 10))}
-                                    className="w-20 h-9"
-                                    aria-label={`Cantidad de ${item.product.name}`}
-                                />
+                                <label>
+                                  Qty (press enter):
+                                  <Input
+                                      type="number"
+                                      defaultValue={item.quantity}
+                                      onKeyDown={(e) => handleUpdate(item.product.id, e)}
+                                      className="w-20 h-9"
+                                      aria-label={`Cantidad de ${item.product.name}`}
+                                  />
+                                </label>
                             </div>
-                           <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.product.id)}>
-                                <Trash2 className="h-5 w-5 text-muted-foreground hover:text-destructive" />
-                                <span className="sr-only">Remove</span>
-                           </Button>
+                           {/* Remove button is gone */}
                         </div>
                       </div>
                     </li>
@@ -105,8 +118,8 @@ export default function CartPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button asChild size="lg" className="w-full">
-                <Link href="/checkout">
+              <Button asChild size="sm" className="w-full" style={{backgroundColor: 'green'}}>
+                <Link href="/checkout-email">
                   Proceder al pago
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>

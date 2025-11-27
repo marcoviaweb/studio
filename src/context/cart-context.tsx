@@ -43,10 +43,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prevItems, { product, quantity }];
     });
-    toast({
-      title: "Producto agregado",
-      description: `${product.name} fue agregado a tu carrito.`,
-    });
+    // VIOLATION: No feedback on add to cart
+    // toast({
+    //   title: "Producto agregado",
+    //   description: `${product.name} fue agregado a tu carrito.`,
+    // });
   };
 
   const removeFromCart = (productId: string) => {
@@ -59,9 +60,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const updateQuantity = (productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
-      return;
+    // VIOLATION: Allowing quantity greater than stock
+    if (quantity < 0) {
+        // Silently do nothing for negative values
+        return;
+    }
+    if (quantity === 0) {
+        removeFromCart(productId);
+        return;
     }
     setCartItems(prevItems =>
       prevItems.map(item =>

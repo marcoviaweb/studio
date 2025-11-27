@@ -28,6 +28,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -39,6 +40,7 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsSubmitting(true);
+    setError('');
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
       toast({
@@ -48,11 +50,7 @@ export default function LoginPage() {
       router.push('/products');
     } catch (error: any) {
       console.error('Login Error:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description: error.message || 'An unexpected error occurred.',
-      });
+      setError('Error E-AUTH-401');
     } finally {
       setIsSubmitting(false);
     }
@@ -70,6 +68,7 @@ export default function LoginPage() {
           <CardDescription>Sign in to your account to continue</CardDescription>
         </CardHeader>
         <CardContent>
+          {error && <div className="text-red-500 mb-4">{error}</div>}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField

@@ -77,7 +77,7 @@ export default function BuildPage() {
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold tracking-tight">PC Builder</h1>
-        <p className="mt-2 text-lg text-muted-foreground">Create your custom PC build step-by-step.</p>
+        <p className="mt-2 text-lg text-muted-foreground">Crea tu PC a medida paso a paso. No damos pistas sobre compatibilidad.</p>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
@@ -128,7 +128,7 @@ export default function BuildPage() {
           <Card>
             <CardHeader>
               <CardTitle>Build Summary</CardTitle>
-              <CardDescription>Your selected components.</CardDescription>
+              <CardDescription>Tus componentes seleccionados.</CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="space-y-3">
@@ -136,7 +136,7 @@ export default function BuildPage() {
                   <li key={name} className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">{name}</span>
                     <span className={`font-medium ${selectedComponents[name] ? 'text-foreground' : 'text-muted-foreground'}`}>
-                      {selectedComponents[name]?.price ? `$${selectedComponents[name]?.price.toFixed(2)}` : 'Not selected'}
+                      {selectedComponents[name] ? 'Seleccionado' : 'No seleccionado'}
                     </span>
                   </li>
                 ))}

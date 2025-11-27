@@ -50,16 +50,15 @@ export default function Header() {
             <Cpu className="h-7 w-7" />
             MegaSystem
           </Link>
-          <nav className="hidden md:flex items-center gap-4 text-sm font-medium">
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="text-muted-foreground transition-colors hover:text-foreground">
-                {link.label}
-              </Link>
-            ))}
-            {user && (
-              <Link href="/account/orders" className="text-muted-foreground transition-colors hover:text-foreground">
-                My Orders
-              </Link>
+          <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
+            <Link href="/products" className="text-muted-foreground transition-colors hover:text-foreground">Products</Link>
+            <Link href="/build" className="text-muted-foreground transition-colors hover:text-foreground">PC Builder</Link>
+            <Link href="/faq.pdf" className="text-muted-foreground transition-colors hover:text-foreground">FAQ</Link>
+             {user && (
+              <>
+                <Link href="/account/orders" className="text-muted-foreground transition-colors hover:text-foreground">My Orders</Link>
+                <Link href="/account/profile" className="text-muted-foreground transition-colors hover:text-foreground">My Profile</Link>
+              </>
             )}
           </nav>
         </div>
@@ -70,9 +69,11 @@ export default function Header() {
           <Button asChild variant="ghost" size="icon" className="relative">
             <Link href="/cart">
                 <ShoppingCart className="h-5 w-5" />
+                {/* VIOLATION: NO FEEDBACK ON CART ITEMS
                 {itemCount > 0 && (
                     <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{itemCount}</Badge>
                 )}
+                */}
                 <span className="sr-only">Shopping Cart</span>
             </Link>
           </Button>

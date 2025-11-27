@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Cpu } from 'lucide-react';
+import { Button } from '../ui/button';
 
 export default function Footer() {
   return (
@@ -28,8 +29,7 @@ export default function Footer() {
             <h3 className="font-semibold text-foreground mb-4">Support</h3>
             <ul className="space-y-2">
               <li><Link href="#" className="hover:text-primary transition-colors">Contact Us</Link></li>
-              <li><Link href="#" className="hover:text-primary transition-colors">Shipping & Returns</Link></li>
-              <li><Link href="#" className="hover:text-primary transition-colors">FAQ</Link></li>
+              <li><Link href="/faq.pdf" className="hover:text-primary transition-colors">FAQ</Link></li>
             </ul>
           </div>
           <div>

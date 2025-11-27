@@ -8,17 +8,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUser, useFirestore, useMemoFirebase, useDoc, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
 
 const profileSchema = z.object({
-  firstName: z.string().min(1, { message: 'First name is required.' }),
-  lastName: z.string().min(1, { message: 'Last name is required.' }),
-  email: z.string().email(),
+  firstName: z.string(),
+  lastName: z.string(),
+  email: z.string(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -29,6 +29,7 @@ export default function ProfilePage() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [genericError, setGenericError] = useState('');
 
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -64,6 +65,12 @@ export default function ProfilePage() {
 
   const onSubmit = async (data: ProfileFormValues) => {
     if (!userDocRef) return;
+
+    if (!data.firstName || !data.lastName) {
+        setGenericError("Uno o más campos son inválidos");
+        return;
+    }
+    setGenericError('');
     setIsSubmitting(true);
     
     const updatedData = {
@@ -118,12 +125,21 @@ export default function ProfilePage() {
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <nav style={{position: 'fixed', right: '10px', top: '100px', border: '1px solid black', padding: '10px'}}>
+        <h3 className="font-bold">Navegación</h3>
+        <ul className="space-y-2">
+            <li><Link href="/products">Products</Link></li>
+            <li><Link href="/build">PC Builder</Link></li>
+            <li><Link href="/cart">Cart</Link></li>
+        </ul>
+      </nav>
       <Card className="max-w-2xl mx-auto">
         <CardHeader>
           <CardTitle>My Profile</CardTitle>
           <CardDescription>Manage your personal information.</CardDescription>
         </CardHeader>
         <CardContent>
+            {genericError && <div style={{color: 'red', border: '1px solid red', padding: '10px', marginBottom: '1rem'}}>{genericError}</div>}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                <div className="grid sm:grid-cols-2 gap-4">
@@ -134,7 +150,7 @@ export default function ProfilePage() {
                     <FormItem>
                         <FormLabel>First Name</FormLabel>
                         <FormControl><Input {...field} /></FormControl>
-                        <FormMessage />
+                        {/* <FormMessage /> */}
                     </FormItem>
                     )}
                 />
@@ -145,7 +161,7 @@ export default function ProfilePage() {
                     <FormItem>
                         <FormLabel>Last Name</FormLabel>
                         <FormControl><Input {...field} /></FormControl>
-                        <FormMessage />
+                        {/* <FormMessage /> */}
                     </FormItem>
                     )}
                 />
@@ -163,9 +179,9 @@ export default function ProfilePage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isSubmitting || !form.formState.isDirty}>
+              <a href="#" onClick={(e) => { e.preventDefault(); form.handleSubmit(onSubmit)(); }} style={{textDecoration: 'underline', color: 'blue'}}>
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
-              </Button>
+              </a>
             </form>
           </Form>
         </CardContent>

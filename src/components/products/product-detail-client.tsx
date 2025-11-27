@@ -63,15 +63,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
         <span>{stockStatus}</span>
       </div>
 
-      <Button
-        size="lg"
-        className="w-full text-base"
+      <button
+        className="w-full text-base py-2 px-4 bg-blue-500 text-white"
         disabled={product.stock === 0}
         onClick={handleAddToCart}
       >
-        <ShoppingCart className="mr-2 h-5 w-5" />
-        Add to Cart
-      </Button>
+        Ejecutar push() en Array Carrito
+      </button>
 
       <Separator />
 
@@ -81,10 +79,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <CardContent className="p-0">
             <Table>
               <TableBody>
-                {Object.entries(product.specifications).map(([key, value]) => (
+                {Object.keys(product.specifications).map((key, i) => (
                   <TableRow key={key}>
-                    <TableCell className="font-medium">{key}</TableCell>
-                    <TableCell>{value}</TableCell>
+                    <TableCell className="font-medium">{`prod_spec_00${i+1}_${key.toLowerCase()}`}</TableCell>
+                    <TableCell>{product.specifications[key]}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

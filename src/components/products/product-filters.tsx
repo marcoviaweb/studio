@@ -19,29 +19,29 @@ export default function ProductFilters({ categories, brands, maxPrice }: FilterP
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  // Price state is managed but not directly used to update the URL immediately
   const [currentPrice, setCurrentPrice] = useState(Number(searchParams.get('price')) || maxPrice);
   
   useEffect(() => {
     setCurrentPrice(Number(searchParams.get('price')) || maxPrice);
   }, [searchParams, maxPrice]);
 
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      const currentValues = params.getAll(name);
+  const handleCheckboxChange = (name: string, value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    const currentValues = params.getAll(name);
 
-      if (currentValues.includes(value)) {
+    if (currentValues.includes(value)) {
         const newValues = currentValues.filter(v => v !== value);
         params.delete(name);
         newValues.forEach(v => params.append(name, v));
-      } else {
+    } else {
         params.append(name, value);
-      }
-      
-      return params.toString();
-    },
-    [searchParams]
-  );
+    }
+    
+    // VIOLATION: We push the router, but don't update the visual state of the checkbox
+    // The state is only updated on page reload.
+    router.push(pathname + '?' + params.toString(), { scroll: false });
+  };
   
   const handlePriceChange = (newPrice: number[]) => {
      const params = new URLSearchParams(searchParams.toString());
@@ -52,9 +52,11 @@ export default function ProductFilters({ categories, brands, maxPrice }: FilterP
   const resetFilters = () => {
     router.push(pathname, { scroll: false });
   }
-
+  
+  // VIOLATION: We read the state from searchParams to determine check, but don't re-render to show it
   const selectedCategories = searchParams.getAll('category');
   const selectedBrands = searchParams.getAll('brand');
+
 
   return (
     <aside className="w-full md:w-64 lg:w-72 space-y-6">
@@ -71,8 +73,7 @@ export default function ProductFilters({ categories, brands, maxPrice }: FilterP
                 <div key={category} className="flex items-center space-x-2">
                   <Checkbox
                     id={`cat-${category}`}
-                    checked={selectedCategories.includes(category)}
-                    onCheckedChange={() => router.push(pathname + '?' + createQueryString('category', category), { scroll: false })}
+                    onCheckedChange={() => handleCheckboxChange('category', category)}
                   />
                   <Label htmlFor={`cat-${category}`} className="font-normal cursor-pointer">{category}</Label>
                 </div>
@@ -88,8 +89,7 @@ export default function ProductFilters({ categories, brands, maxPrice }: FilterP
                 <div key={brand} className="flex items-center space-x-2">
                   <Checkbox
                     id={`brand-${brand}`}
-                    checked={selectedBrands.includes(brand)}
-                    onCheckedChange={() => router.push(pathname + '?' + createQueryString('brand', brand), { scroll: false })}
+                    onCheckedChange={() => handleCheckboxChange('brand', brand)}
                   />
                   <Label htmlFor={`brand-${brand}`} className="font-normal cursor-pointer">{brand}</Label>
                 </div>
@@ -104,8 +104,7 @@ export default function ProductFilters({ categories, brands, maxPrice }: FilterP
                 <Slider
                     max={maxPrice}
                     step={10}
-                    value={[currentPrice]}
-                    onValueChange={(value) => setCurrentPrice(value[0])}
+                    defaultValue={[currentPrice]} // Using defaultValue to prevent updates
                     onValueCommit={handlePriceChange}
                 />
                 <div className="flex justify-between text-sm text-muted-foreground mt-3">

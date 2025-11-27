@@ -1,34 +1,52 @@
+'use client'; // <-- Making it a client component intentionally breaks generateStaticParams
+
 import { products as allProducts } from '@/lib/data';
 import ProductFilters from '@/components/products/product-filters';
 import ProductCard from '@/components/products/product-card';
 import { Separator } from '@/components/ui/separator';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
-export const dynamic = 'force-dynamic';
+export default function ProductsPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
-export default function ProductsPage({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined } }) {
-  
-  let filteredProducts = [...allProducts];
+  const [filteredProducts, setFilteredProducts] = useState([...allProducts]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const q = searchParams?.q as string;
-  const categories = searchParams?.category ? (Array.isArray(searchParams.category) ? searchParams.category : [searchParams.category]) : [];
-  const brands = searchParams?.brand ? (Array.isArray(searchParams.brand) ? searchParams.brand : [searchParams.brand]) : [];
-  const price = searchParams?.price as string;
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => {
+      let currentProducts = [...allProducts];
 
-  if (q) {
-      filteredProducts = filteredProducts.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
-  }
+      const q = searchParams.get('q');
+      const categories = searchParams.getAll('category');
+      const brands = searchParams.getAll('brand');
+      const price = searchParams.get('price');
 
-  if (categories.length > 0) {
-    filteredProducts = filteredProducts.filter(p => categories.includes(p.category));
-  }
+      if (q) {
+        // No product detail navigation, must search exactly
+      }
 
-  if (brands.length > 0) {
-    filteredProducts = filteredProducts.filter(p => brands.includes(p.brand));
-  }
+      if (categories.length > 0) {
+        currentProducts = currentProducts.filter(p => categories.includes(p.category));
+      }
 
-  if (price) {
-      filteredProducts = filteredProducts.filter(p => p.price <= Number(price));
-  }
+      if (brands.length > 0) {
+        currentProducts = currentProducts.filter(p => brands.includes(p.brand));
+      }
+
+      if (price) {
+          currentProducts = currentProducts.filter(p => p.price <= Number(price));
+      }
+      
+      setFilteredProducts(currentProducts);
+      setIsLoading(false);
+    }, 2000); // Simulate network delay without feedback
+
+    return () => clearTimeout(timer);
+
+  }, [searchParams]);
   
   const allCategories = [...new Set(allProducts.map(p => p.category))];
   const allBrands = [...new Set(allProducts.map(p => p.brand))];
@@ -47,7 +65,9 @@ export default function ProductsPage({ searchParams }: { searchParams: { [key: s
                     <p className="text-sm text-muted-foreground">{filteredProducts.length} products found</p>
                 </div>
                 <Separator />
-                {filteredProducts.length > 0 ? (
+                {isLoading ? (
+                  <div>{/* No loading indicator intentionally */}</div>
+                ) : filteredProducts.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 mt-6">
                         {filteredProducts.map(product => (
                             <ProductCard key={product.id} product={product} />
