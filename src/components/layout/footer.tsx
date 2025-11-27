@@ -36,7 +36,7 @@ export default function Footer() {
             <h3 className="font-semibold text-foreground mb-4">Account</h3>
             <ul className="space-y-2">
               <li><Link href="/account/orders" className="hover:text-primary transition-colors">My Orders</Link></li>
-              <li><Link href="#" className="hover:text-primary transition-colors">My Profile</Link></li>
+              <li><Link href="/account/profile" className="hover:text-primary transition-colors">My Profile</Link></li>
             </ul>
           </div>
         </div>
