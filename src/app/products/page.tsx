@@ -25,8 +25,16 @@ export default function ProductsPage() {
       const price = searchParams.get('price');
 
       if (q) {
+        // Find if there's an exact match
+        const exactMatch = allProducts.find(p => p.name.toLowerCase() === q.toLowerCase());
+        if (exactMatch) {
+          router.push(`/products/${exactMatch.id}`);
+          return; // Stop further processing if we are redirecting
+        }
         // No product detail navigation, must search exactly
+        currentProducts = currentProducts.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
       }
+
 
       if (categories.length > 0) {
         currentProducts = currentProducts.filter(p => categories.includes(p.category));
@@ -46,7 +54,7 @@ export default function ProductsPage() {
 
     return () => clearTimeout(timer);
 
-  }, [searchParams]);
+  }, [searchParams, router]);
   
   const allCategories = [...new Set(allProducts.map(p => p.category))];
   const allBrands = [...new Set(allProducts.map(p => p.brand))];
