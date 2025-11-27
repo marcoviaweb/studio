@@ -35,3 +35,8 @@ export type Order = {
         price: number;
     }[];
 };
+
+export type CartItem = {
+    product: Product;
+    quantity: number;
+};

@@ -1,3 +1,5 @@
+'use client';
+
 import { products } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -8,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import type { Review } from '@/lib/types';
+import { useCart } from '@/context/cart-context';
 
 function ProductReviews({ reviews }: { reviews: Review[] }) {
     if (!reviews || reviews.length === 0) {
@@ -48,11 +51,16 @@ function ProductReviews({ reviews }: { reviews: Review[] }) {
 }
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
+  const { addToCart } = useCart();
   const product = products.find(p => p.id === params.id);
 
   if (!product) {
     notFound();
   }
+  
+  const handleAddToCart = () => {
+    addToCart(product, 1);
+  };
 
   const stockStatus = product.stock > 0 ? "In Stock" : "Out of Stock";
 
@@ -87,7 +95,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             <span>{stockStatus}</span>
           </div>
 
-          <Button size="lg" className="w-full text-base" disabled={product.stock === 0}>
+          <Button size="lg" className="w-full text-base" disabled={product.stock === 0} onClick={handleAddToCart}>
             <ShoppingCart className="mr-2 h-5 w-5" />
             Add to Cart
           </Button>
@@ -122,6 +130,8 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   );
 }
 
+// This function is still needed for Next.js to know which dynamic routes to pre-render at build time.
+// Since we are using client-side logic for cart, it doesn't need to be converted to a client component.
 export async function generateStaticParams() {
   return products.map((product) => ({
     id: product.id,

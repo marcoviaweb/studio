@@ -1,10 +1,17 @@
+
+'use client';
+
 import Link from "next/link";
 import { ShoppingCart, Cpu, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SearchBar from "./search-bar";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useCart } from "@/context/cart-context";
+import { Badge } from "@/components/ui/badge";
 
 export default function Header() {
+  const { itemCount } = useCart();
+  
   const navLinks = [
     { href: "/products", label: "Products" },
     { href: "/build", label: "PC Builder" },
@@ -31,9 +38,14 @@ export default function Header() {
           <SearchBar />
         </div>
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon">
-            <ShoppingCart className="h-5 w-5" />
-            <span className="sr-only">Shopping Cart</span>
+          <Button asChild variant="ghost" size="icon" className="relative">
+            <Link href="/cart">
+                <ShoppingCart className="h-5 w-5" />
+                {itemCount > 0 && (
+                    <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{itemCount}</Badge>
+                )}
+                <span className="sr-only">Shopping Cart</span>
+            </Link>
           </Button>
 
           <div className="md:hidden">
