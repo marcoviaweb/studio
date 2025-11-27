@@ -1,0 +1,153 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict security model based on user ownership and role-based access control (RBAC).
+ * A user has full control over their own data tree (e.g., profile, orders), but cannot access, list, or modify the data of any other user.
+ * A global 'admin' role exists, granting privileged access to manage shared resources like the product catalog and admin role assignments.
+ *
+ * Data Structure:
+ * - /users/{userId} -> Private user data, including subcollections like 'orders'. Access is strictly controlled by matching the authenticated user's ID to the {userId} in the path.
+ * - /products -> A public collection for the product catalog. Readable by anyone, but writable only by administrators.
+ * - /products/{productId}/reviews/{reviewId} -> Publicly readable reviews. Writes are restricted to the original author of the review.
+ * - /roles_admin/{userId} -> A restricted collection where the existence of a document signifies that a user is an administrator. This is a form of Database-Based Access Control (DBAC).
+ *
+ * Key Security Decisions:
+ * - Default Deny: All paths are closed by default. Access is granted explicitly.
+ * - User Data Isolation: Users are strictly sandboxed to their own `/users/{userId}` document tree. Listing other users is disallowed.
+ * - Admin Supremacy: Users with a document in `/roles_admin` have elevated permissions for managing site-wide data.
+ * - Public Read, Private Write: Collections like 'products' and 'reviews' are designed to be browsable by everyone but have strict controls on who can create or modify data.
+ *
+ * Denormalization for Authorization:
+ * This ruleset assumes that for a user to write a review, the 'review' document will contain an 'authorId' field. This denormalized field is critical for enforcing that only the original author can edit or delete their own review, avoiding costly or impossible lookups.
+ *
+ * Structural Segregation:
+ * Private user data (like profiles and orders) is stored in a user-specific collection tree (`/users/{userId}/...`) separate from public data (`/products`, `/products/.../reviews`). This makes security rules simpler and queries more secure, as a client can never accidentally query for another user's private information.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for reusable logic
+    /**
+     * isSignedIn
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * isOwner
+     * Checks if the authenticated user's UID matches the provided userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * isExistingDoc
+     * Checks if a document currently exists in Firestore. Crucial for update/delete operations.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+
+
+    /**
+     * isExistingOwner
+     * Combines ownership and existence checks for secure update/delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * isAdmin
+     * Checks if the user has an admin role document. This is our Database-Based Access Control check.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description   Manages user profile data.
+     * @path          /users/{userId}
+     * @allow         (create, get, list, update, delete) An authenticated user managing their own profile document. `user_123` can access `/users/user_123`.
+     * @deny          (get) An authenticated user trying to read another user's profile. `user_123` cannot access `/users/user_456`.
+     * @principle     Restricts access to a user's own data tree. Enforces relational integrity on create and immutability on update.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description   Manages a user's order history.
+       * @path          /users/{userId}/orders/{orderId}
+       * @allow         (get, list, create) An authenticated user accessing their own orders. `user_123` can access `/users/user_123/orders/order_abc`.
+       * @deny          (list) A user trying to list another user's orders. `user_123` cannot list `/users/user_456/orders`.
+       * @principle     Inherits ownership from the parent document, ensuring only the owner can access their subcollections.
+       */
+      match /orders/{orderId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description   Manages the public product catalog.
+     * @path          /products/{productId}
+     * @allow         (get, list) Any user, including unauthenticated ones, can view products.
+     * @deny          (create) A regular authenticated user trying to add a new product.
+     * @principle     Public Read with Admin-Only Writes. Ensures the integrity of the product catalog is maintained by trusted administrators.
+     */
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+
+      /**
+       * @description   Manages user reviews for a product.
+       * @path          /products/{productId}/reviews/{reviewId}
+       * @allow         (create) An authenticated user creating a review for a product.
+       * @deny          (update) A user trying to edit a review they did not write.
+       * @principle     Public Read with Owner-Only Writes. All reviews are visible, but can only be changed by their original author.
+       */
+      match /reviews/{reviewId} {
+        // CRITICAL: Cannot fully implement the "must have purchased" rule. This requires a denormalized data structure
+        // (e.g., a `/users/{userId}/purchasedProducts/{productId}` collection) that is not defined in the IR.
+        // The rules below allow any signed-in user to create a review and enforce author ownership for edits/deletes.
+        
+        // CRITICAL: Cannot implement owner-only writes. The 'review' entity is missing an 'ownerId' or 'authorId' field.
+        // The rules below assume a field named `authorId` exists for authorization.
+        
+        allow get: if true;
+        allow list: if true;
+        allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid; // TODO: Add purchase validation once the schema is updated with purchase history.
+        allow update: if isOwner(resource.data.authorId) && isExistingDoc(); // TODO: This assumes an 'authorId' field exists on the document.
+        allow delete: if isOwner(resource.data.authorId) && isExistingDoc(); // TODO: This assumes an 'authorId' field exists on the document.
+      }
+    }
+
+    /**
+     * @description   Manages administrator role assignments.
+     * @path          /roles_admin/{userId}
+     * @allow         (create, delete) An existing admin granting or revoking admin status for another user.
+     * @deny          (list, get, create) A non-admin user trying to view or modify admin roles.
+     * @principle     Admin-Only Management. Prevents privilege escalation by ensuring only current admins can manage the list of admins.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+  }
+}

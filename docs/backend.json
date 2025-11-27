@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the MegaSystem E-Shop.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "address": {
+          "type": "string",
+          "description": "The user's address."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when the user was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The date and time when the user was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Only the authenticated user can access their own data. Path-based ownership enforces access control.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products",
+        "definition": {
+          "entityName": "product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product information. This data may be publicly accessible with security rules to prevent unauthorized modifications."
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information for each user. Only the authenticated user can access their own order history. Path-based ownership enforces access control.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier of the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}/reviews/{reviewId}",
+        "definition": {
+          "entityName": "review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Stores reviews for each product. All users can read reviews, but only the author can edit or delete them. The user must have purchased the product to leave a review.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier of the product."
+            },
+            {
+              "name": "reviewId",
+              "description": "The unique identifier of the review."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "adminRole",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Collection for storing admin role assignments. Existence of a document in this collection grants admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to support the MegaSystem E-Shop application, focusing on user management, product catalog, orders, and reviews. The structure emphasizes security, scalability, and ease of querying, following the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and Rules are Not Filters (QAPs). It incorporates denormalization for authorization independence and structural segregation for simplified security rules.\n\n**Authorization Independence:** Access control is implemented through path-based ownership for private user data (profile information). This avoids the need for complex `get()` calls in security rules, enabling atomic operations and improving debuggability.  Specifically user profiles are located at `/users/{userId}` which only the authenticated user `request.auth.uid == userId` can read or write to.\n\n**QAPs (Rules are not Filters):** The structure facilitates secure list operations. By segregating data with different access requirements into separate collections (e.g., `/users/{userId}` for user-specific data), the rules can be more precise and avoid filtering data based on authorization within a single query.\n\n**User Profiles**: User profiles are stored under the `/users/{userId}` path, ensuring only the authenticated user can access their own profile data.  This is enforced via the security rules using `request.auth.uid` to match the `userId` path parameter.\n\n**Product Catalog**: The product catalog is stored in the `/products` collection.  Additional collections may be needed to hold categories, brands, and other relevant product attributes, and can be accessed without authentication.\n\n**Orders**: Orders are stored under `/users/{userId}/orders/{orderId}`, where each user can only access their own order history.\n\n**Product Reviews**: Reviews are stored under `/products/{productId}/reviews/{reviewId}` to allow all the users to read the review, but only the author can edit or delete them. Also, only the users that have purchased the product should be able to leave a review.\n\n**DBAC (Database-Based Access Control):**  Global roles, such as 'admin', are managed through existence checks in dedicated collections like `/roles_admin/{uid}`. Security rules will check for the existence of a document in this collection to grant admin privileges.\n\n**Overall:** The structure prioritizes simplicity and security by leveraging path-based authorization and segregation of data. This design promotes clear and maintainable security rules while accommodating the scalability requirements of the MegaSystem E-Shop application."
+  }
+}
