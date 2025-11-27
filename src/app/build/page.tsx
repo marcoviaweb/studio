@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Image from 'next/image';
 import { placeholderImages } from '@/lib/data';
-import { Cpu, MemoryStick, HardDrive, Video, Case, Power, ShoppingCart, Plus, X } from 'lucide-react';
+import { Cpu, MemoryStick, HardDrive, Video, PcCase, Power, ShoppingCart, Plus, X } from 'lucide-react';
 import { useCart } from '@/context/cart-context';
 
 type ComponentType = 'CPU' | 'Motherboard' | 'RAM' | 'GPU' | 'Case' | 'Power Supply' | 'SSD';
@@ -21,7 +21,7 @@ const componentCategories: { name: ComponentType; icon: React.ReactNode }[] = [
   { name: 'RAM', icon: <MemoryStick className="h-6 w-6" /> },
   { name: 'GPU', icon: <Video className="h-6 w-6" /> },
   { name: 'SSD', icon: <HardDrive className="h-6 w-6" /> },
-  { name: 'Case', icon: <Case className="h-6 w-6" /> },
+  { name: 'Case', icon: <PcCase className="h-6 w-6" /> },
   { name: 'Power Supply', icon: <Power className="h-6 w-6" /> },
 ];
 
@@ -38,15 +38,22 @@ export default function BuildPage() {
 
   const { addToCart } = useCart();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [currentCategory, setCurrentCategory] = useState<ComponentType | null>(null);
 
   const handleSelectComponent = (componentType: ComponentType, product: Product) => {
     setSelectedComponents(prev => ({ ...prev, [componentType]: product }));
+    setCurrentCategory(null);
     setIsDialogOpen(false);
   };
 
   const handleRemoveComponent = (componentType: ComponentType) => {
     setSelectedComponents(prev => ({ ...prev, [componentType]: null }));
   };
+
+  const openDialogForCategory = (category: ComponentType) => {
+    setCurrentCategory(category);
+    setIsDialogOpen(true);
+  }
 
   const totalPrice = Object.values(selectedComponents).reduce((total, product) => {
     return total + (product?.price || 0);
@@ -89,46 +96,10 @@ export default function BuildPage() {
                         <X className="h-5 w-5" />
                      </Button>
                   ) : (
-                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" size="sm">
-                          <Plus className="mr-2 h-4 w-4" />
-                          Choose
-                        </Button>
-                      </DialogTrigger>
-                       <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
-                        <DialogHeader>
-                          <DialogTitle>Choose a {name}</DialogTitle>
-                        </DialogHeader>
-                        <ScrollArea className="flex-grow pr-6 -mr-6">
-                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 py-4">
-                            {getProductsForCategory(name).map(product => {
-                                const image = placeholderImages.find(img => product.images.includes(img.id));
-                                return (
-                                <Card key={product.id} className="flex flex-col">
-                                    <CardContent className="p-4 flex-grow">
-                                        <div className="relative aspect-square mb-4">
-                                            <Image
-                                                src={image?.imageUrl || 'https://picsum.photos/seed/default/200/200'}
-                                                alt={product.name}
-                                                fill
-                                                className="object-contain rounded-md"
-                                            />
-                                        </div>
-                                        <h3 className="font-semibold text-sm h-10 line-clamp-2">{product.name}</h3>
-                                        <p className="text-xs text-muted-foreground">{product.brand}</p>
-                                    </CardContent>
-                                    <CardFooter className="p-4 pt-0 flex justify-between items-center">
-                                        <p className="font-bold text-sm">${product.price.toFixed(2)}</p>
-                                        <Button size="sm" onClick={() => handleSelectComponent(name, product)}>Select</Button>
-                                    </CardFooter>
-                                </Card>
-                                )
-                            })}
-                          </div>
-                        </ScrollArea>
-                      </DialogContent>
-                    </Dialog>
+                    <Button variant="outline" size="sm" onClick={() => openDialogForCategory(name)}>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Choose
+                    </Button>
                   )}
                 </CardHeader>
                 {selected && (
@@ -190,6 +161,43 @@ export default function BuildPage() {
           </Card>
         </aside>
       </div>
+
+      <Dialog open={isDialogOpen && currentCategory !== null} onOpenChange={(open) => !open && setIsDialogOpen(false)}>
+        <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Choose a {currentCategory}</DialogTitle>
+          </DialogHeader>
+          {currentCategory && (
+          <ScrollArea className="flex-grow pr-6 -mr-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 py-4">
+              {getProductsForCategory(currentCategory).map(product => {
+                  const image = placeholderImages.find(img => product.images.includes(img.id));
+                  return (
+                  <Card key={product.id} className="flex flex-col">
+                      <CardContent className="p-4 flex-grow">
+                          <div className="relative aspect-square mb-4">
+                              <Image
+                                  src={image?.imageUrl || 'https://picsum.photos/seed/default/200/200'}
+                                  alt={product.name}
+                                  fill
+                                  className="object-contain rounded-md"
+                              />
+                          </div>
+                          <h3 className="font-semibold text-sm h-10 line-clamp-2">{product.name}</h3>
+                          <p className="text-xs text-muted-foreground">{product.brand}</p>
+                      </CardContent>
+                      <CardFooter className="p-4 pt-0 flex justify-between items-center">
+                          <p className="font-bold text-sm">${product.price.toFixed(2)}</p>
+                          <Button size="sm" onClick={() => handleSelectComponent(currentCategory, product)}>Select</Button>
+                      </CardFooter>
+                  </Card>
+                  )
+              })}
+            </div>
+          </ScrollArea>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
