@@ -1,3 +1,94 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "cpu-intel-1",
+      "description": "Intel Core i9-13900K Processor",
+      "imageUrl": "https://images.unsplash.com/photo-1750365919878-2735d30fa3d8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwcm9jZXNzb3IlMjBjaGlwfGVufDB8fHx8MTc2NDIyNjI3OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "processor chip"
+    },
+    {
+      "id": "cpu-amd-1",
+      "description": "AMD Ryzen 9 7950X Processor",
+      "imageUrl": "https://images.unsplash.com/photo-1749006590639-e749e6b7d84c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwcm9jZXNzb3IlMjBjaGlwfGVufDB8fHx8MTc2NDIyNjI3OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "processor chip"
+    },
+    {
+      "id": "gpu-nvidia-1",
+      "description": "NVIDIA GeForce RTX 4090 Graphics Card",
+      "imageUrl": "https://images.unsplash.com/photo-1587134160474-cd3c9a60a34a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxncmFwaGljcyUyMGNhcmR8ZW58MHx8fHwxNzY0MTM5NjI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "graphics card"
+    },
+    {
+      "id": "gpu-amd-1",
+      "description": "AMD Radeon RX 7900 XTX Graphics Card",
+      "imageUrl": "https://images.unsplash.com/photo-1621164071312-67bb68821b3f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxncmFwaGljcyUyMGNhcmR8ZW58MHx8fHwxNzY0MTM5NjI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "graphics card"
+    },
+    {
+      "id": "mobo-asus-1",
+      "description": "ASUS ROG MAXIMUS Z790 HERO Motherboard",
+      "imageUrl": "https://images.unsplash.com/photo-1586920740099-f3ceb65bc51e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtb3RoZXJib2FyZCUyMGNpcmN1aXR8ZW58MHx8fHwxNzY0MjQ0MTk2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motherboard circuit"
+    },
+    {
+      "id": "mobo-gigabyte-1",
+      "description": "GIGABYTE X670 AORUS ELITE AX Motherboard",
+      "imageUrl": "https://images.unsplash.com/photo-1727119313143-779799ad0aed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtb3RoZXJib2FyZCUyMGNpcmN1aXR8ZW58MHx8fHwxNzY0MjQ0MTk2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motherboard circuit"
+    },
+    {
+      "id": "ram-corsair-1",
+      "description": "Corsair Vengeance DDR5 32GB (2x16GB) 6000MHz",
+      "imageUrl": "https://images.unsplash.com/photo-1541029071515-84cc54f84dc5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb21wdXRlciUyMG1lbW9yeXxlbnwwfHx8fDE3NjQyNDQxOTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "computer memory"
+    },
+    {
+      "id": "ram-gskill-1",
+      "description": "G.Skill Trident Z5 RGB DDR5 32GB (2x16GB) 6400MHz",
+      "imageUrl": "https://images.unsplash.com/photo-1667308274522-886ce9a3f0cc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjb21wdXRlciUyMG1lbW9yeXxlbnwwfHx8fDE3NjQyNDQxOTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "computer memory"
+    },
+    {
+      "id": "ssd-samsung-1",
+      "description": "Samsung 990 Pro 2TB NVMe SSD",
+      "imageUrl": "https://images.unsplash.com/photo-1602525664253-c68233a93fb9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzc2QlMjBkcml2ZXxlbnwwfHx8fDE3NjQyNDQxOTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ssd drive"
+    },
+    {
+      "id": "ssd-crucial-1",
+      "description": "Crucial P5 Plus 2TB NVMe SSD",
+      "imageUrl": "https://images.unsplash.com/photo-1602526433141-e6e2362e4dbf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzc2QlMjBkcml2ZXxlbnwwfHx8fDE3NjQyNDQxOTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ssd drive"
+    },
+    {
+      "id": "psu-seasonic-1",
+      "description": "Seasonic PRIME TX-1000 1000W 80+ Titanium Power Supply",
+      "imageUrl": "https://images.unsplash.com/photo-1588382472578-8d8b337b277a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwb3dlciUyMHN1cHBseXxlbnwwfHx8fDE3NjQyNDQxOTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "power supply"
+    },
+    {
+      "id": "psu-corsair-1",
+      "description": "Corsair RM1000e 1000W 80+ Gold Power Supply",
+      "imageUrl": "https://images.unsplash.com/photo-1484557052118-f32bd25b45b5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwb3dlciUyMHN1cHBseXxlbnwwfHx8fDE3NjQyNDQxOTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "power supply"
+    },
+    {
+      "id": "case-nzxt-1",
+      "description": "NZXT H7 Flow Mid-Tower Case",
+      "imageUrl": "https://images.unsplash.com/photo-1588382472578-8d8b337b277a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjb21wdXRlciUyMGNhc2V8ZW58MHx8fHwxNzY0MTczNDkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "computer case"
+    },
+    {
+      "id": "case-lianli-1",
+      "description": "Lian Li PC-O11 Dynamic EVO Mid-Tower Case",
+      "imageUrl": "https://images.unsplash.com/photo-1660855551550-2696677aaf28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjb21wdXRlciUyMGNhc2V8ZW58MHx8fHwxNzY0MTczNDkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "computer case"
+    },
+    {
+      "id": "gpu-nvidia-2",
+      "description": "NVIDIA GeForce RTX 4070 Ti SUPER",
+      "imageUrl": "https://images.unsplash.com/photo-1605876516612-a04e21021ead?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Z3JhcGhpY3MlMjBjYXJkfGVufDB8fHx8MTc2NDEzOTYyNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "graphics card"
+    }
+  ]
 }
